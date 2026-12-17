@@ -36,6 +36,7 @@
   },
   "scripts": {
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "access-email": "pnpm run --silent build && scripts/access-email",
     "prepack": "pnpm run build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -44,6 +45,8 @@
     "lint": "biome lint --error-on-warnings .",
     "check": "biome check --error-on-warnings . && pnpm typecheck",
     "validate": "pnpm check && pnpm test && pnpm test:package",
+    "agent:link": "sh scripts/linkForAgents.sh",
+    "agent:unlink": "sh scripts/linkForAgents.sh --remove",
     "skill:link": "mkdir -p .claude/skills .agents/skills && ln -sfn ../../skills/access-email .claude/skills/access-email && ln -sfn ../../skills/access-email .agents/skills/access-email"
   },
   "dependencies": {

@@ -10,7 +10,7 @@ Read the [README](README.md) first, then the [coding standards](CODING_STANDARDS
 
 ## Hard rules
 
-- Never read, print, log, or commit `~/.access-email/credentials.json` or a Resend API key.
+- Never read, print, log, or commit a Resend API key or a `credentials.json` settings file: `~/.access-email/credentials.json`, or `.access-email/credentials.json` in this repository.
 - Tests reach Resend only through `testing/fakeResend.ts`. Use a real key only when the operator asks.
 - Publish to npm, push tags or branches, and open pull requests only when the operator asks.
 - In a pull request description you draft, keep the line `Human review: pending` ([Coding agents](CONTRIBUTING.md#coding-agents)).

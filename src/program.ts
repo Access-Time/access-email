@@ -88,12 +88,14 @@ function createProgram(dependencies: CliDependencies): Command {
     .exitOverride()
     .addHelpText(
       "after",
-      "\nAn alias is the tag after the + of the base address from setup, as in agents+ALIAS@example.com.\nExit codes: 0 when the command succeeds, 1 when it fails or times out.",
+      "\nAn alias is the tag after the + of the base address from setup, as in agents+ALIAS@example.com.\nSettings: ~/.access-email/, or the folder that ACCESS_EMAIL_DIR names.\nExit codes: 0 when the command succeeds, 1 when it fails or times out.",
     );
 
   program
     .command("setup")
-    .description("Save the Resend API key and the base address in ~/.access-email/.")
+    .description(
+      "Save the Resend API key and the base address in ~/.access-email/, or in the folder that ACCESS_EMAIL_DIR names.",
+    )
     .option("--address <address>", "the base address, such as agents@example.com")
     .addHelpText(
       "after",

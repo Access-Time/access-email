@@ -1,5 +1,5 @@
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { z } from "zod";
 import { type BaseAddress, formatBaseAddress, parseBaseAddress } from "./address.js";
 import { CliError } from "./cliError.js";
@@ -11,6 +11,16 @@ export interface Settings {
 
 const configSchema = z.object({ baseAddress: z.string().min(1) });
 const credentialsSchema = z.object({ resendApiKey: z.string().min(1) });
+
+/** `ACCESS_EMAIL_DIR` moves the settings folder, such as into a project for local testing. */
+export function settingsDirFor(
+  environment: Readonly<Record<string, string | undefined>>,
+  homeDir: string,
+  currentDir: string,
+): string {
+  const dir = environment.ACCESS_EMAIL_DIR?.trim();
+  return dir ? resolve(currentDir, dir) : join(homeDir, ".access-email");
+}
 
 export function settingsFiles(settingsDir: string) {
   return {

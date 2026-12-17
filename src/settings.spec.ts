@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { readApiKey, readBaseAddress, readSavedSettings, writeSettings } from "./settings.js";
+import {
+  readApiKey,
+  readBaseAddress,
+  readSavedSettings,
+  settingsDirFor,
+  writeSettings,
+} from "./settings.js";
 
 const posixOnly = process.platform === "win32" ? test.skip : test;
 let root: string;
@@ -141,5 +147,17 @@ describe("damaged files", () => {
     );
     await writeFile(join(settingsDir, "credentials.json"), "not json");
     expect(await readSavedSettings(settingsDir)).toEqual({ baseAddress });
+  });
+});
+
+describe("settingsDirFor", () => {
+  test.each([
+    [{}, "/home/me/.access-email"],
+    [{ ACCESS_EMAIL_DIR: "" }, "/home/me/.access-email"],
+    [{ ACCESS_EMAIL_DIR: "  " }, "/home/me/.access-email"],
+    [{ ACCESS_EMAIL_DIR: "/srv/agent-settings" }, "/srv/agent-settings"],
+    [{ ACCESS_EMAIL_DIR: ".access-email" }, "/work/project/.access-email"],
+  ])("uses %j as the folder %s", (environment, expected) => {
+    expect(settingsDirFor(environment, "/home/me", "/work/project")).toBe(expected);
   });
 });

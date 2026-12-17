@@ -64,24 +64,33 @@ The tests need no Resend account: `testing/fakeResend.ts` replaces the Resend AP
 
 ### Try the command
 
-Build the command, then run it from `dist/`:
+For local testing, keep the Resend settings in this repository, in `.access-email/`. Git ignores that folder, and npm does not pack it. Use your own Resend account with a test receiving domain and a full access API key. Do not use a production domain.
+
+Run the command with the `access-email` script. The script builds the code, then runs it with the settings in `.access-email/`. `-s` hides the lines that pnpm adds, so the output is the same as from an installed command:
 
 ```sh
-pnpm build
-node dist/main.js --help
+pnpm -s access-email setup
+pnpm -s access-email new test
+pnpm -s access-email wait <alias>
 ```
 
-`access-email setup` saves its settings in `~/.access-email/`. To keep your own settings unchanged, give the command a temporary home folder:
+To try setup without changing your test settings, set `ACCESS_EMAIL_DIR` to a temporary folder:
 
 ```sh
-test_home="$(mktemp -d)"
-HOME="$test_home" node dist/main.js setup --address agent@example.com
-HOME="$test_home" node dist/main.js new
+ACCESS_EMAIL_DIR="$(mktemp -d)" pnpm -s access-email setup
 ```
 
-To receive real email, use your own Resend account with a test receiving domain and a full access API key. Do not use a production domain.
+### Test the skill with an agent
 
-To try the agent skill, run `pnpm skill:link`. It links `skills/access-email/` into `.claude/skills/` and `.agents/skills/` of this repository. The skill runs the `access-email` command on your `PATH`. To put your build there, install a packed copy, as a user would:
+1. Save the test settings with `pnpm -s access-email setup`.
+2. Run `pnpm agent:link`. It builds the code and links the skill into `.claude/skills/` and `.agents/skills/` of this repository. It also links `~/.local/bin/access-email` to `scripts/access-email`, which runs this repository's build with the settings in `.access-email/`.
+3. Start a new agent session in this repository, and give it a task that needs an email address.
+4. After a code change, run `pnpm build`. The command link always runs the last build.
+5. To remove both links, run `pnpm agent:unlink`.
+
+The command link works in every folder on your machine, not only in this repository. If `~/.local/bin` is not on your `PATH`, set `ACCESS_EMAIL_BIN_DIR` to a folder that is, for both `pnpm agent:link` and `pnpm agent:unlink`.
+
+To test the package as users get it, install a packed copy instead:
 
 ```sh
 pack_dir="$(mktemp -d)"

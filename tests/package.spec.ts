@@ -44,7 +44,8 @@ afterAll(async () => {
 });
 
 function accessEmail(...argv: string[]) {
-  return run(bin, argv, { env: { ...process.env, HOME: home, USERPROFILE: home } });
+  const { ACCESS_EMAIL_DIR: _fromShell, ...environment } = process.env;
+  return run(bin, argv, { env: { ...environment, HOME: home, USERPROFILE: home } });
 }
 
 test("the package holds the built command, the skill, and the documents only", async () => {
@@ -86,6 +87,19 @@ test("the installed command reads the settings in the home folder", async () => 
   );
   const { stdout } = await accessEmail("address", "qa");
   expect(stdout).toBe("agents+qa@example.com\n");
+});
+
+test("the installed command reads the settings in ACCESS_EMAIL_DIR", async () => {
+  const settingsDir = join(work, "project-settings");
+  await mkdir(settingsDir, { recursive: true });
+  await writeFile(
+    join(settingsDir, "config.json"),
+    JSON.stringify({ baseAddress: "local@example.com" }),
+  );
+  const { stdout } = await run(bin, ["address", "qa"], {
+    env: { ...process.env, HOME: home, USERPROFILE: home, ACCESS_EMAIL_DIR: settingsDir },
+  });
+  expect(stdout).toBe("local+qa@example.com\n");
 });
 
 test("each command that the skill names exists", async () => {

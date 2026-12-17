@@ -25,7 +25,7 @@ Apply these rules when writing, changing, or reviewing code.
 
 These rules block a merge.
 
-- The Resend API key lives only in `~/.access-email/credentials.json`, mode `0600`, in a `0700` folder. It never goes into arguments, output, errors, or logs.
+- The Resend API key lives only in `credentials.json` in the settings folder (`~/.access-email/`, or the folder that `ACCESS_EMAIL_DIR` names), mode `0600`, in a `0700` folder. It never goes into arguments, output, errors, or logs.
 - An error names the unusable file or setting, never its value.
 - Print the message of an error, never the raw error object: it can carry request headers.
 
@@ -101,6 +101,9 @@ testing/
   fakeResend.ts        # Resend double at the fetch boundary
 tests/
   package.spec.ts      # test of the packed package
+scripts/
+  access-email         # runs the local build with the settings in .access-email/
+  linkForAgents.sh     # pnpm agent:link and agent:unlink
 skills/access-email/
   SKILL.md             # agent skill that the package ships
 ```

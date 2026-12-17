@@ -14,7 +14,7 @@ The `access-email` command gives you addresses that are plus tags on the team's 
 3. Run `access-email wait signup-3f9a2c1d`. It prints the newest email to that address from the last 10 minutes, and waits up to 60 seconds for one to arrive.
 4. Take the code or the link from the body. The step is done when you have the value that the flow needs.
 
-A fresh address holds no older email, so `wait` cannot give a stale code. When you reuse an address, give `--since` with the time just before the action, such as `--since 2026-12-16T09:30:00Z`.
+A fresh address holds no older email, so `wait` cannot give a stale code. When you reuse an address, run `date -u +%Y-%m-%dT%H:%M:%SZ` just before the action, and give its output to `wait` as `--since`, such as `--since 2026-12-16T09:30:00Z`. A short duration, such as `--since 2m`, also works when no earlier email to the address arrived in that time.
 
 When the flow sends more than one email, such as a welcome email and a code, add `--subject <text>` so that `wait` picks the right one.
 

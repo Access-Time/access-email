@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs this repository's build with the settings in its .access-email/ folder, unless ACCESS_EMAIL_DIR is set.
+set -eu
+
+script="$0"
+while [ -L "$script" ]; do
+  target="$(readlink "$script")"
+  case "$target" in
+    /*) script="$target" ;;
+    *) script="$(dirname "$script")/$target" ;;
+  esac
+done
+root="$(cd "$(dirname "$script")/.." && pwd)"
+
+if [ ! -f "$root/dist/main.js" ]; then
+  echo "error: $root/dist/main.js is missing. Run \`pnpm build\` in $root." >&2
+  exit 1
+fi
+
+export ACCESS_EMAIL_DIR="${ACCESS_EMAIL_DIR:-$root/.access-email}"
+exec node "$root/dist/main.js" "$@"
