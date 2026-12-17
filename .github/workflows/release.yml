@@ -1,0 +1,78 @@
+name: Release
+
+# Publishes the package to the npm registry when a version tag is pushed.
+# Make a release with `npm version <patch|minor|major>` and
+# `git push --follow-tags`. See "Release" in README.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to test and publish.
+        required: true
+        type: string
+        default: v0.1.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/tags/${{ inputs.tag || github.ref_name }}
+
+  publish:
+    name: Publish to npm
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: npm
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    permissions:
+      contents: read
+      # npm trusted publishing exchanges the GitHub OIDC token for a
+      # short-lived publish token. No npm secret is stored in the repository.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@11
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check that the tag matches the package version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v${version}" != "${RELEASE_TAG}" ]; then
+            echo "::error::Tag ${RELEASE_TAG} does not match package.json version ${version}."
+            exit 1
+          fi
+
+      # `npm publish` runs the prepack script, which builds the package.
+      # A prerelease version such as 1.2.0-beta.1 goes to the `next` dist-tag,
+      # so it does not become the default install.
+      - name: Publish
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          case "${version}" in
+            *-*) npm publish --access public --tag next ;;
+            *) npm publish --access public ;;
+          esac

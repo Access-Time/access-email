@@ -1,0 +1,59 @@
+{
+  "name": "@accesstime/access-email",
+  "version": "0.1.0",
+  "description": "Give coding agents email addresses, and let them read the email that arrives, through Resend.",
+  "license": "MIT",
+  "author": "Access Time",
+  "keywords": [
+    "email",
+    "resend",
+    "inbound",
+    "agents",
+    "claude-code",
+    "codex",
+    "cli"
+  ],
+  "homepage": "https://github.com/Access-Time/access-email#readme",
+  "bugs": "https://github.com/Access-Time/access-email/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Access-Time/access-email.git"
+  },
+  "type": "module",
+  "bin": {
+    "access-email": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.34.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:package": "pnpm run build && vitest run --config vitest.package.config.ts",
+    "format": "biome format --write .",
+    "lint": "biome lint --error-on-warnings .",
+    "check": "biome check --error-on-warnings . && pnpm typecheck",
+    "validate": "pnpm check && pnpm test && pnpm test:package",
+    "skill:link": "mkdir -p .claude/skills .agents/skills && ln -sfn ../../skills/access-email .claude/skills/access-email && ln -sfn ../../skills/access-email .agents/skills/access-email"
+  },
+  "dependencies": {
+    "commander": "15.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

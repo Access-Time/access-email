@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+coverage/
+*.tgz
+.claude/worktrees/
+.claude/skills/access-email
+.agents/skills/access-email
+.pnpm-store/
+.vitest/
+.env
+.env.*
+.claude/settings.local.json
